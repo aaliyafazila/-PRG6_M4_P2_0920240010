@@ -1,20 +1,290 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  FlatList,
+  Alert,
+} from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
+
+const initialHistory = [
+  {
+    id: "1",
+    course: "Mobile Programming",
+    date: "2026-03-01",
+    status: "Present",
+  },
+  {
+    id: "2",
+    course: "Database Systems",
+    date: "2026-03-01",
+    status: "Absent",
+  },
+  {
+    id: "3",
+    course: "Operating Systems",
+    date: "2026-03-01",
+    status: "Present",
+  },
+  {
+    id: "4",
+    course: "Computer Networks",
+    date: "2026-03-01",
+    status: "Absent",
+  },
+  {
+    id: "5",
+    course: "Data Structures",
+    date: "2026-03-01",
+    status: "Present",
+  },
+];
+
+const Home = () => {
+  const [historyData, setHistoryData] = useState(initialHistory);
+  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [currentTime, setCurrentTime] = useState("Memuat jam...");
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const timeString = new Date().toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      setCurrentTime(timeString);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleCheckIn = () => {
+    if (isCheckedIn) {
+      Alert.alert(
+        "Perhatian",
+        "Anda sudah melakukan check in untuk kelas ini.",
+      );
+      return;
+    }
+
+    const newAttendance = {
+      id: Date.now().toString(),
+      course: "Mobile Programming",
+      date: new Date().toLocaleDateString("id-ID"),
+      status: "Present",
+    };
+
+    setHistoryData([newAttendance, ...historyData]);
+
+    setIsCheckedIn(true);
+    Alert.alert("Sukses", `Berhasil check in pada pukul ${currentTime}`);
+  };
+
+  const renderItem = ({ item }) => (
+    <View style={styles.item}>
+      <View>
+        <Text style={styles.course}>{item.course}</Text>
+        <Text style={styles.date}>{item.date}</Text>
+      </View>
+
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <MaterialIcons
+          name={item.status === "Present" ? "check-circle" : "cancel"}
+          size={20}
+          color={item.status === "Present" ? "green" : "red"}
+          style={{ marginRight: 5 }}
+        />
+
+        <Text
+          style={item.status === "Present" ? styles.present : styles.absent}
+        >
+          {item.status}
+        </Text>
+      </View>
     </View>
   );
-}
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.headerRow}>
+          <Text style={styles.title}>Attendance App</Text>
+          <Text style={styles.clockText}>{currentTime}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.icon}>
+            <MaterialIcons name="person" size={40} color="#555" />
+          </View>
+
+          <View>
+            <Text style={styles.name}> Aliya </Text>
+            <Text> NIM: 0920240010</Text>
+            <Text> Class : RPL - 2B </Text>
+          </View>
+        </View>
+
+        <View style={styles.classCard}>
+          <Text style={styles.subtitle}>Today's Class</Text>
+          <Text> Mobile Programming</Text>
+          <Text>08:00 - 10.00 </Text>
+          <Text>Lab 3 </Text>
+
+          <TouchableOpacity
+            style={[
+              styles.button,
+              isCheckedIn ? styles.buttonDisabled : styles.buttonActive,
+            ]}
+            onPress={handleCheckIn}
+            disabled={isCheckedIn}
+          >
+            <Text style={styles.buttonText}>
+              {isCheckedIn ? "CHECKED IN" : "CHECK IN"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.classCard}>
+          <Text style={styles.subtitle}>Attendance History</Text>
+
+          <FlatList
+            data={historyData}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            scrollEnabled={false}
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+export default Home;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: 20,
+    backgroundColor: "#F5F5F5",
+  },
+
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+
+  card: {
+    flexDirection: "row",
+    backgroundColor: "white",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+
+  icon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#eee",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 15,
+  },
+
+  name: {
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+
+  classCard: {
+    backgroundColor: "white",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+
+  subtitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+
+  button: {
+    marginTop: 10,
+    backgroundColor: "#007AFF",
+    padding: 10,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+
+  buttonText: {
+    color: "white",
+  },
+
+  content: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+
+  item: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    backgroundColor: "white",
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+
+  course: {
+    fontSize: 16,
+  },
+
+  date: {
+    fontSize: 12,
+    color: "gray",
+  },
+
+  present: {
+    color: "green",
+    fontWeight: "bold",
+  },
+
+  absent: {
+    color: "red",
+    fontWeight: "bold",
+  },
+
+  summaryCard: {
+    backgroundColor: "white",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+
+  clockText: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#007AFF",
+    fontVariant: ["tabular-nums"],
+  },
+
+  buttonActive: {
+    backgroundColor: "#007AFF",
+  },
+
+  buttonDisabled: {
+    backgroundColor: "#A0C4FF",
   },
 });
